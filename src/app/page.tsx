@@ -29,6 +29,8 @@ async function errorMessage(res: Response): Promise<string> {
 }
 
 function BandRail({ score }: { score: number | null }) {
+  // Same cut-offs as score_band in src/api/detector.py; the result's band name is set in text colour.
+  const active = score === null ? -1 : Math.round(score) <= 20 ? 0 : Math.round(score) >= 80 ? 2 : 1;
   return (
     <div className="rail-wrap">
       <div
@@ -55,9 +57,11 @@ function BandRail({ score }: { score: number | null }) {
         <span style={{ left: "100%" }}>100</span>
       </div>
       <div className="rail-bands" aria-hidden="true">
-        <span>Likely human</span>
-        <span>Possible AI assistance / mixed</span>
-        <span>Highly likely AI</span>
+        {["Likely human", "Possible AI assistance / mixed", "Highly likely AI"].map((name, i) => (
+          <span key={name} className={i === active ? "on" : undefined}>
+            {name}
+          </span>
+        ))}
       </div>
     </div>
   );
@@ -154,49 +158,44 @@ export default function Home() {
 
           {result ? (
             <>
-              <p className="score">
-                {Math.round(result.ai_probability)}
-                <span>%</span>
-              </p>
-              <p className="score-caption">AI-generation probability</p>
-              <p className="band">{result.band}</p>
-              <BandRail score={result.ai_probability} />
-              <p className="token">
-                Table 4 bands · {result.ai_probability >= result.threshold * 100 ? "above" : "below"}{" "}
-                {result.threshold.toFixed(2)} threshold
-              </p>
-              <dl className="tokens">
-                <div>
-                  <dt>Words</dt>
-                  <dd>{result.word_count.toLocaleString()}</dd>
+              <div className="reading">
+                <p className="score">
+                  {Math.round(result.ai_probability)}
+                  <span>%</span>
+                </p>
+                <p className="score-caption">
+                  AI-generation probability · {result.ai_probability >= result.threshold * 100 ? "above" : "below"} the{" "}
+                  {result.threshold.toFixed(2)} threshold
+                </p>
+                <p className="band">{result.band}</p>
+                <BandRail score={result.ai_probability} />
+              </div>
+
+              <div className="passages-block">
+                <div className="passages-head">
+                  <h2 className="token">Score by passage</h2>
+                  <p className="token">
+                    {result.passages.length} {result.passages.length === 1 ? "passage" : "passages"} ·{" "}
+                    {result.word_count.toLocaleString()} words
+                  </p>
                 </div>
-                <div>
-                  <dt>Passages</dt>
-                  <dd>{result.passages.length}</dd>
-                </div>
-                <div>
-                  <dt>Threshold</dt>
-                  <dd>{result.threshold.toFixed(2)}</dd>
-                </div>
-              </dl>
+                <ol className="passages">
+                  {result.passages.map((p, i) => (
+                    <li key={i}>
+                      <span className="index">{String(i + 1).padStart(2, "0")}</span>
+                      <p className="excerpt">{p.text}</p>
+                      <span className="bar" aria-hidden="true">
+                        <i style={{ width: `${p.ai_probability}%` }} />
+                      </span>
+                      <span className="value">{Math.round(p.ai_probability)}%</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
               <p className="caveat">
                 A probability, not proof. Built for English academic writing that is fully AI-generated (GPT-3.5,
                 Claude, Gemini). Nothing you paste is stored.
               </p>
-
-              <h2 className="token">Score by passage</h2>
-              <ol className="passages">
-                {result.passages.map((p, i) => (
-                  <li key={i}>
-                    <span className="index">{String(i + 1).padStart(2, "0")}</span>
-                    <p className="excerpt">{p.text}</p>
-                    <span className="bar" aria-hidden="true">
-                      <i style={{ width: `${p.ai_probability}%` }} />
-                    </span>
-                    <span className="value">{Math.round(p.ai_probability)}%</span>
-                  </li>
-                ))}
-              </ol>
             </>
           ) : (
             !error && (

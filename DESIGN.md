@@ -138,7 +138,7 @@ A near-monochrome ink-and-paper palette with one saturated gold reserved for mea
 - **Field White** (panel / panel-dark): the paste panel, the only raised plane.
 - **Bone Text** (text-dark): body and display text in dark mode.
 - **Stencil Grey** (muted / muted-dark): mono labels, placeholder, caption, caveat, scale numbers.
-- **Hairline** (rule / rule-dark): every 1px division: panel border, token cells, passage rows, textarea scroll edge, secondary button stroke.
+- **Hairline** (rule / rule-dark): every 1px division: panel border, passage header, passage rows, textarea scroll edge, secondary button stroke.
 - **Rail Track** (track / track-dark): unfilled rail segments, empty bar tracks, and the drawn grid lines.
 
 ### Tertiary
@@ -161,7 +161,7 @@ A near-monochrome ink-and-paper palette with one saturated gold reserved for mea
 - **Wordmark** (Cinzel 600, clamp(22px, 2.4vw, 30px), 1.1, 0.08em): the product name in the masthead. Cinzel appears nowhere else.
 - **Display** (Geist 600, clamp(88px, 10vw, 168px), 0.88, -0.04em, tabular): the overall probability. The percent sign sits at 0.34em, top-aligned.
 - **Headline** (Geist 600, clamp(20px, 2vw, 26px), 1.25): the band name under the score.
-- **Title** (Geist 600, 20px, tabular): values in the data token row (words, passages, threshold).
+- **Title** (Geist 600, 20px, tabular): reserved for tabular values; no element uses it since the data token row was removed.
 - **Body** (Geist 400, 17px, 1.65): the pasted text. Empty-state prose runs 17px / 1.55 in muted, max 46ch.
 - **Body small** (Geist 400, 14px, 1.45): passage excerpts, clamped to two lines.
 - **Caption** (Geist 400, 13px, 1.55, max 60ch): the "probability, not proof" caveat.
@@ -178,7 +178,7 @@ A 12-column grid, max 1600px wide and centred, with 32px column gaps, 40px row g
 
 At 960px and below the drawn grid is hidden, both regions span all columns (result stacks under the paste panel), the paste panel drops its 560px minimum height, the rail's band-name row is hidden (the headline band name carries it), and passage rows reflow to index / excerpt / value with the bar on a second row.
 
-Rhythm: 12px inside data cells and passage rows, 14px between panel parts, 20px between result blocks, 28px panel padding.
+Rhythm: 12px inside passage rows and inside the result's reading block (score, caption, band, rail), 14px between panel parts, 40px between result blocks (reading, passages, caveat), 28px panel padding.
 
 ## Elevation & Depth
 
@@ -217,10 +217,10 @@ Blunt, rectangular, inked.
 None beyond the masthead: an ink band, 24px vertical padding, the Cinzel wordmark left and the mono method line right, wrapping on narrow screens.
 
 ### Band Rail (signature)
-Three segments in Table 4 proportions (0-20, 21-79, 80-100), the last in gold and the others in track. A threshold tick at 55%, mono scale numbers at their true positions (0, 20, 55 · threshold, 80, 100), band names centred under their segments. When a result lands the needle sweeps from 0 and settles on the score (0.9s, expo-out). Beneath, a muted mono line states the band set and the threshold relation ("Table 4 bands · above/below 0.55 threshold") rather than a verdict.
+Three segments in Table 4 proportions (0-20, 21-79, 80-100), the last in gold and the others in track. A threshold tick at 55%, mono scale numbers at their true positions (0, 20, 55 · threshold, 80, 100), band names centred under their segments. When a result lands the needle sweeps from 0 and settles on the score (0.9s, expo-out). The current result's band name is set in text colour; the other two stay muted. The threshold relation is stated once, in the muted caption under the score ("AI-generation probability · above/below the 0.55 threshold"), rather than as a verdict.
 
-### Data Tokens
-A three-cell definition row between top and bottom hairlines, cells divided by vertical hairlines: mono label above a tabular Title value.
+### Passage Header
+The passage list opens with one mono row, the section label on the left and the counts on the right ("5 passages · 878 words"), closed by a hairline. It replaced the three-cell words / passages / threshold token row, so the threshold is not repeated beside the rail. The caveat closes the result, after the passages.
 
 ### Passage Rows
 An ordered list of rows split by hairlines: two-digit mono index, two-line excerpt, an 8px gold bar on a track that fills to its score (0.9s, expo-out), and a right-aligned mono percentage. Both animations stop under reduced motion.
@@ -235,7 +235,7 @@ An ordered list of rows split by hairlines: two-digit mono index, two-line excer
 - **Do** use ink, paper and the text colour for every control, focus ring, caret and selection.
 - **Do** keep every corner at 0px and every division at 1px.
 - **Do** set readings in Geist with tabular numerals and labels in uppercase Geist Mono at 12px.
-- **Do** show the score with its band and the Table 4 rail, and state the threshold relation as a muted mono line rather than a verdict.
+- **Do** show the score with its band and the Table 4 rail, and state the threshold relation once, in the muted score caption, rather than as a verdict.
 - **Do** keep the 12-column grid drawn on desktop, inside the column area only.
 
 ### Don't:

@@ -208,11 +208,18 @@ button:disabled {
   border: 1px solid var(--rule);
 }
 
+/* Result blocks (reading, rail, passages, caveat) are separated generously; parts inside a block sit tight. */
 .result {
   grid-column: 7 / 13;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 40px;
+}
+
+.reading {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .score {
@@ -229,12 +236,12 @@ button:disabled {
 }
 
 .score-caption {
-  margin: -8px 0 0;
+  margin: 0;
   color: var(--muted);
 }
 
 .band {
-  margin: 0;
+  margin: 6px 0 0;
   font: 600 clamp(20px, 2vw, 26px) / 1.25 var(--font-geist-sans), sans-serif;
 }
 
@@ -321,36 +328,22 @@ button:disabled {
   text-align: center;
 }
 
-.tokens {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin: 0;
-  border-top: 1px solid var(--rule);
+.rail-bands .on {
+  color: var(--text);
+}
+
+.passages-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  justify-content: space-between;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--rule);
-}
-
-.tokens div {
-  padding: 12px 12px 12px 0;
-  border-right: 1px solid var(--rule);
-}
-
-.tokens div + div {
-  padding-left: 12px;
-}
-
-.tokens div:last-child {
-  border-right: 0;
-}
-
-.tokens dd {
-  margin: 4px 0 0;
-  font: 600 20px var(--font-geist-sans), sans-serif;
-  font-variant-numeric: tabular-nums;
 }
 
 .passages {
   list-style: none;
-  margin: -6px 0 0;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -423,7 +416,7 @@ button:disabled {
 }
 
 .caveat {
-  margin: 8px 0 0;
+  margin: 0;
   max-width: 60ch;
   font-size: 13px;
   line-height: 1.55;
