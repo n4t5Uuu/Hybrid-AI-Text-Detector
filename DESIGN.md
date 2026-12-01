@@ -178,7 +178,7 @@ A 12-column grid, max 1600px wide and centred, with 32px column gaps, 40px row g
 
 At 960px and below the drawn grid is hidden, both regions span all columns (result stacks under the paste panel), the paste panel drops its 560px minimum height, the rail's band-name row is hidden (the headline band name carries it), and passage rows reflow to index / excerpt / value with the bar on a second row.
 
-Rhythm: 12px inside passage rows and inside the result's reading block (score, caption, band, rail), 14px between panel parts, 40px between result blocks (reading, passages, caveat), 28px panel padding.
+Rhythm: 12px inside passage rows and inside the result's reading block (score, caption, band, rail), 14px between panel parts, 40px between result blocks (reading, model comparison, passages, caveat), 28px panel padding.
 
 ## Elevation & Depth
 
@@ -221,6 +221,9 @@ Three segments in Table 4 proportions (0-20, 21-79, 80-100), the last in gold an
 
 ### Passage Header
 The passage list opens with one mono row, the section label on the left and the counts on the right ("5 passages · 878 words"), closed by a hairline. It replaced the three-cell words / passages / threshold token row, so the threshold is not repeated beside the rail. The caveat closes the result, after the passages.
+
+### Model Comparison
+Under the reading, before the passages: the same passage header ("Same text, 4 models" left, "Tick = 0.55 threshold" right), then one row per model in the passage-row grid so bars and values line up with the passages below. Hybrid first and in 600, then ELECTRA-only, XGBoost-only (TF-IDF) and spaCy-only, each the word-weighted score of the same passages. Each gold bar carries a 1px text-colour tick at the threshold, like the rail; the above/below relation is read out for screen readers only. Hidden when the service has only the hybrid loaded.
 
 ### Passage Rows
 An ordered list of rows split by hairlines: two-digit mono index, two-line excerpt, an 8px gold bar on a track that fills to its score (0.9s, expo-out), and a right-aligned mono percentage. Both animations stop under reduced motion.

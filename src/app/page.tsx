@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 type Passage = { text: string; word_count: number; ai_probability: number };
+type ModelScore = { name: string; ai_probability: number; label: "AI-generated" | "Human-written"; band: string };
 type Result = {
   ai_probability: number;
   label: "AI-generated" | "Human-written";
@@ -10,6 +11,7 @@ type Result = {
   threshold: number;
   word_count: number;
   passages: Passage[];
+  models: ModelScore[]; // hybrid first, then the Table 6 baselines the service has loaded
 };
 
 // Same limits the API enforces (src/api/main.py), checked here so the button can say why it is off.
@@ -170,6 +172,33 @@ export default function Home() {
                 <p className="band">{result.band}</p>
                 <BandRail score={result.ai_probability} />
               </div>
+
+              {result.models.length > 1 && (
+                <div className="passages-block">
+                  <div className="passages-head">
+                    <h2 className="token">Same text, {result.models.length} models</h2>
+                    <p className="token">Tick = {result.threshold.toFixed(2)} threshold</p>
+                  </div>
+                  <ol className="models">
+                    {result.models.map((m) => (
+                      <li key={m.name} className={m.name === "Hybrid" ? "lead" : undefined}>
+                        <span className="model-name">{m.name}</span>
+                        <span className="bar" aria-hidden="true">
+                          <i style={{ width: `${m.ai_probability}%` }} />
+                          <span className="tick" style={{ left: `${result.threshold * 100}%` }} />
+                        </span>
+                        <span className="value">
+                          {Math.round(m.ai_probability)}%
+                          <span className="sr-only">
+                            , {m.ai_probability >= result.threshold * 100 ? "above" : "below"} the{" "}
+                            {result.threshold.toFixed(2)} threshold
+                          </span>
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
 
               <div className="passages-block">
                 <div className="passages-head">
