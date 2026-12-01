@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import List
 
+import joblib
 import numpy as np
 import pandas as pd
 import torch
@@ -31,6 +32,15 @@ PASSAGE_TARGET_WORDS = 200  # about the median training passage
 PASSAGE_MAX_WORDS = 520  # longest passage the model saw in training
 MIN_TAIL_WORDS = 75  # a shorter last passage is merged into the one before it
 MIN_PROSE_WORDS = 50  # below this the score is not reliable
+
+# Table 6 baselines, scored on the same passages for comparison; each is optional
+# (the deployed image ships only the hybrid). Names match the paper.
+BASELINES = {
+    "ELECTRA-only": "xgb_electra.json",
+    "XGBoost-only (TF-IDF)": "xgb_tfidf.json",
+    "spaCy-only": "xgb_spacy.json",
+}
+TFIDF_VECTORIZER = "tfidf_vectorizer.joblib"
 
 
 def score_band(percent: float) -> str:
@@ -65,12 +75,21 @@ class PassageScore:
 
 
 @dataclass
+class ModelScore:
+    name: str
+    ai_probability: float  # 0..1, word-weighted over passages
+    is_ai: bool
+    band: str
+
+
+@dataclass
 class DetectionResult:
     ai_probability: float  # 0..1, word-weighted over passages
     is_ai: bool
     band: str
     word_count: int
     passages: List[PassageScore]
+    models: List[ModelScore]  # hybrid first, then each loaded baseline
 
 
 class Detector:
@@ -81,6 +100,16 @@ class Detector:
         self.tokenizer, self.electra, self.device = load_electra(prefer_cuda=torch.cuda.is_available())
         self.model = xgb.XGBClassifier()
         self.model.load_model(str(model_path))
+        self.baselines = {}
+        for name, filename in BASELINES.items():
+            path = model_path.parent / filename
+            if path.exists():
+                self.baselines[name] = xgb.XGBClassifier()
+                self.baselines[name].load_model(str(path))
+        vectorizer_path = model_path.parent / TFIDF_VECTORIZER
+        self.vectorizer = joblib.load(vectorizer_path) if vectorizer_path.exists() else None
+        if self.vectorizer is None:
+            self.baselines.pop("XGBoost-only (TF-IDF)", None)
         self._lock = threading.Lock()  # spaCy and torch models are not meant for concurrent calls
 
     def predict(self, text: str) -> DetectionResult:
@@ -101,15 +130,27 @@ class Detector:
             )
             H, _ = fuse_spacy_electra(S, E, SPACY_FEATURE_NAMES)
             probs = self.model.predict_proba(H)[:, 1]
+            # Each baseline reads its own feature set from the same passages, as in Table 6.
+            inputs = {"ELECTRA-only": E, "spaCy-only": S}
+            if self.vectorizer is not None:
+                inputs["XGBoost-only (TF-IDF)"] = self.vectorizer.transform(passages)
+            baseline_probs = {
+                name: model.predict_proba(inputs[name])[:, 1] for name, model in self.baselines.items()
+            }
 
-        overall = float(np.average(probs, weights=words))
+        def model_score(name: str, passage_probs: np.ndarray) -> ModelScore:
+            p = float(np.average(passage_probs, weights=words))
+            return ModelScore(name=name, ai_probability=p, is_ai=p >= THRESHOLD, band=score_band(round(p * 100)))
+
+        overall = model_score("Hybrid", probs)
         return DetectionResult(
-            ai_probability=overall,
-            is_ai=overall >= THRESHOLD,
-            band=score_band(round(overall * 100)),
+            ai_probability=overall.ai_probability,
+            is_ai=overall.is_ai,
+            band=overall.band,
             word_count=int(words.sum()),
             passages=[
                 PassageScore(text=p, word_count=int(w), ai_probability=float(pr))
                 for p, w, pr in zip(passages, words, probs)
             ],
+            models=[overall] + [model_score(name, p) for name, p in baseline_probs.items()],
         )

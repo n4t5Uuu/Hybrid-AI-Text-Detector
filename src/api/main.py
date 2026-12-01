@@ -46,6 +46,13 @@ class PassageOut(BaseModel):
     ai_probability: float = Field(..., description="0-100")
 
 
+class ModelOut(BaseModel):
+    name: str
+    ai_probability: float = Field(..., description="0-100, word-weighted over passages")
+    label: Literal["AI-generated", "Human-written"]
+    band: str
+
+
 class DetectResponse(BaseModel):
     ai_probability: float = Field(..., description="0-100, word-weighted over passages")
     label: Literal["AI-generated", "Human-written"]
@@ -53,6 +60,7 @@ class DetectResponse(BaseModel):
     threshold: float
     word_count: int
     passages: List[PassageOut]
+    models: List[ModelOut] = Field(..., description="Hybrid first, then the Table 6 baselines that are loaded")
 
 
 @app.get("/health")
@@ -82,5 +90,14 @@ def detect(request: DetectRequest) -> DetectResponse:
         passages=[
             PassageOut(text=p.text, word_count=p.word_count, ai_probability=round(p.ai_probability * 100, 1))
             for p in result.passages
+        ],
+        models=[
+            ModelOut(
+                name=m.name,
+                ai_probability=round(m.ai_probability * 100, 1),
+                label="AI-generated" if m.is_ai else "Human-written",
+                band=m.band,
+            )
+            for m in result.models
         ],
     )
