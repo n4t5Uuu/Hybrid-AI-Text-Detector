@@ -1,0 +1,13 @@
+# API-only dependencies; torch (CPU build) is installed separately in the Dockerfile.
+fastapi==0.141.1
+uvicorn==0.51.0
+transformers==4.45.2
+xgboost==2.1.4
+spacy==3.8.14
+scikit-learn==1.5.2
+scipy==1.14.1
+pandas==2.2.3
+numpy==2.2.6
+tqdm==4.66.5
+langdetect
+joblib
