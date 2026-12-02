@@ -223,14 +223,14 @@ All four tuned models are evaluated on the **same 15% test set**. Results are re
 - Confusion Matrix
 - **False Positive Rate (FPR)** — primary metric
 
-A **paired t-test** (α = 0.05) compares Hybrid FPR against each baseline FPR to accept or reject **H₀**.
+A **one-tailed paired t-test** (α = 0.05) tests whether the Hybrid FPR is lower than each baseline FPR, to accept or reject **H₀**.
 
 Per-text **AI detection output** (web app or single inference): binary label (0 = Human-written, 1 = AI-generated) plus `predict_proba()` score interpreted with the score bands in the section above — distinct from batch test-set metrics.
 
 ## Hypothesis
 
-- **H₀:** There is no statistically significant difference in the false positive rate (FPR) between the proposed hybrid model and baseline AI detection models.
-- **Hₐ:** There is a statistically significant difference in the false positive rate (FPR) between the proposed hybrid model and baseline AI detection models.
+- **H₀:** The false positive rate (FPR) of the proposed hybrid model is not significantly lower than that of the baseline AI detection models.
+- **Hₐ:** The false positive rate (FPR) of the proposed hybrid model is significantly lower than that of the baseline AI detection models.
 
 ## Scope and Limitations
 
