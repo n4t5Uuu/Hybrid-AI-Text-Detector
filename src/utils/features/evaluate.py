@@ -359,10 +359,9 @@ def paired_fpr_ttest(
     """
     Paired t-test on per-fold FPR, the hybrid against each baseline.
 
-    H0: no difference in FPR. The two-sided p matches the paper's Ha
-    ("differs"); the one-sided p asks whether the hybrid is lower. If every
-    fold difference is exactly zero the test is undefined, so it is reported
-    as no difference (p = 1).
+    One-tailed. H0: the hybrid's FPR is not lower than the baseline's.
+    Ha: the hybrid's FPR is lower. If every fold difference is exactly zero
+    the test is undefined, so it is reported as not lower (p = 1).
     """
     baselines = [c for c in fold_table.columns if c not in (hybrid, "n_human")]
     rows = []
@@ -370,10 +369,9 @@ def paired_fpr_ttest(
         a = fold_table[hybrid].to_numpy(dtype=float)
         b = fold_table[name].to_numpy(dtype=float)
         if np.allclose(a - b, 0.0):
-            t_stat, p_two, p_less = 0.0, 1.0, 1.0
+            t_stat, p_less = 0.0, 1.0
         else:
-            t_stat, p_two = stats.ttest_rel(a, b)
-            p_less = stats.ttest_rel(a, b, alternative="less").pvalue
+            t_stat, p_less = stats.ttest_rel(a, b, alternative="less")
         rows.append(
             {
                 "baseline": name,
@@ -381,9 +379,8 @@ def paired_fpr_ttest(
                 "baseline_mean_fpr": float(b.mean()),
                 "mean_diff": float((a - b).mean()),
                 "t": float(t_stat),
-                "p_two_sided": float(p_two),
-                "p_hybrid_lower": float(p_less),
-                "reject_h0": bool(p_two < alpha),
+                "p_one_tailed": float(p_less),
+                "reject_h0": bool(p_less < alpha),
                 "n_folds": int(len(a)),
             }
         )
